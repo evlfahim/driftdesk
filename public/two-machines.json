@@ -1,0 +1,51 @@
+{
+  "machines": [
+    {
+      "machineId": "laptop-a",
+      "label": "Alice's laptop",
+      "capturedAt": "2026-12-04T18:00:00.000Z",
+      "env": [
+        { "name": "NODE_ENV", "value": "development" },
+        { "name": "API_BASE_URL", "value": "https://api.dev.example.com" },
+        { "name": "DATABASE_URL", "value": "postgres://localhost:5432/app", "secret": true },
+        { "name": "API_KEY", "value": "sk-dev-1234567890abcdef", "secret": true }
+      ],
+      "aliases": [
+        { "name": "g", "command": "git" },
+        { "name": "ll", "command": "ls -la" }
+      ],
+      "tools": [
+        { "name": "node", "version": "22.11.0", "source": "nvm" },
+        { "name": "git", "version": "2.47.0", "source": "brew" },
+        { "name": "pnpm", "version": "9.12.0", "source": "corepack" }
+      ],
+      "flags": [
+        { "name": "editor", "value": "code" },
+        { "name": "telemetry", "value": true }
+      ]
+    },
+    {
+      "machineId": "laptop-b",
+      "label": "Bob's laptop",
+      "capturedAt": "2026-12-04T18:05:00.000Z",
+      "env": [
+        { "name": "NODE_ENV", "value": "production" },
+        { "name": "API_BASE_URL", "value": "https://api.dev.example.com" },
+        { "name": "DATABASE_URL", "value": "postgres://localhost:5432/app", "secret": true },
+        { "name": "API_KEY", "value": "sk-dev-fedcba0987654321", "secret": true }
+      ],
+      "aliases": [
+        { "name": "g", "command": "git" },
+        { "name": "ll", "command": "ls -l" }
+      ],
+      "tools": [
+        { "name": "node", "version": "20.18.0", "source": "nvm" },
+        { "name": "git", "version": "2.47.0", "source": "brew" }
+      ],
+      "flags": [
+        { "name": "editor", "value": "vim" },
+        { "name": "telemetry", "value": false }
+      ]
+    }
+  ]
+}

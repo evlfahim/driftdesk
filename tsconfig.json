@@ -15,6 +15,7 @@
     ]
   },
   "include": [
-    "src"
+    "src/core",
+    "src/cli.ts"
   ]
 }
