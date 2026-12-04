@@ -8,8 +8,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const fixturePath = join(here, 'fixtures', 'two-machines.json');
 
 describe('diffSnapshots', () => {
-  it('detects drift across all categories', () => {
-    const [a, b] = loadSnapshots(fixturePath);
+  it('detects drift across all categories', async () => {
+    const [a, b] = await loadSnapshots(fixturePath);
     const entries = diffSnapshots(a, b);
     const ids = entries.map((e) => e.id);
     expect(ids).toContain('env:NODE_ENV');
@@ -25,8 +25,8 @@ describe('diffSnapshots', () => {
     expect(ids).not.toContain('env:DATABASE_URL');
   });
 
-  it('marks secret entries', () => {
-    const [a, b] = loadSnapshots(fixturePath);
+  it('marks secret entries', async () => {
+    const [a, b] = await loadSnapshots(fixturePath);
     const entries = diffSnapshots(a, b);
     const apiKey = entries.find((e) => e.id === 'env:API_KEY');
     expect(apiKey?.secret).toBe(true);
@@ -34,16 +34,16 @@ describe('diffSnapshots', () => {
     expect(nodeEnv?.secret).toBeUndefined();
   });
 
-  it('classifies added/removed/changed correctly', () => {
-    const [a, b] = loadSnapshots(fixturePath);
+  it('classifies added/removed/changed correctly', async () => {
+    const [a, b] = await loadSnapshots(fixturePath);
     const entries = diffSnapshots(a, b);
     expect(entries.find((e) => e.id === 'tool:pnpm')?.kind).toBe('removed');
     expect(entries.find((e) => e.id === 'tool:node')?.kind).toBe('changed');
     expect(entries.find((e) => e.id === 'flag:telemetry')?.kind).toBe('changed');
   });
 
-  it('is deterministic (sorted by category then key)', () => {
-    const [a, b] = loadSnapshots(fixturePath);
+  it('is deterministic (sorted by category then key)', async () => {
+    const [a, b] = await loadSnapshots(fixturePath);
     const first = diffSnapshots(a, b).map((e) => e.id);
     const second = diffSnapshots(a, b).map((e) => e.id);
     expect(first).toEqual(second);
@@ -52,8 +52,8 @@ describe('diffSnapshots', () => {
     expect(keys).toEqual([...keys].sort());
   });
 
-  it('filters with ignore rules', () => {
-    const [a, b] = loadSnapshots(fixturePath);
+  it('filters with ignore rules', async () => {
+    const [a, b] = await loadSnapshots(fixturePath);
     const filtered = diffSnapshotsFiltered(a, b, [
       { category: 'env', key: 'NODE_ENV' },
       { category: 'flag' },
@@ -65,8 +65,8 @@ describe('diffSnapshots', () => {
     expect(ids).toContain('tool:node');
   });
 
-  it('returns empty array for identical snapshots', () => {
-    const [a] = loadSnapshots(fixturePath);
+  it('returns empty array for identical snapshots', async () => {
+    const [a] = await loadSnapshots(fixturePath);
     expect(diffSnapshots(a, a)).toEqual([]);
   });
 });

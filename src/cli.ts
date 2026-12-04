@@ -70,12 +70,12 @@ function pickMachine(machines: MachineSnapshot[], sel: string | undefined, path:
   throw new Error(`${path}: no machine matching "${sel}" (use a machineId or 1-based index)`);
 }
 
-function loadPair(flags: Record<string, string | boolean>): [MachineSnapshot, MachineSnapshot] {
+async function loadPair(flags: Record<string, string | boolean>): Promise<[MachineSnapshot, MachineSnapshot]> {
   const aPath = flags.a as string | undefined;
   const bPath = flags.b as string | undefined;
   if (aPath && bPath) {
     if (aPath === bPath) {
-      const machines = loadSnapshots(aPath);
+      const machines = await loadSnapshots(aPath);
       if (machines.length < 2) throw new Error(`${aPath} must contain at least 2 machines to diff`);
       const selA = flags['machine-a'] as string | undefined;
       const selB = flags['machine-b'] as string | undefined;
@@ -83,14 +83,14 @@ function loadPair(flags: Record<string, string | boolean>): [MachineSnapshot, Ma
       const b = selB ? pickMachine(machines, selB, aPath, 'b') : machines[1];
       return [a, b];
     }
-    const aMachines = loadSnapshots(aPath);
-    const bMachines = loadSnapshots(bPath);
+    const aMachines = await loadSnapshots(aPath);
+    const bMachines = await loadSnapshots(bPath);
     const a = pickMachine(aMachines, flags['machine-a'] as string | undefined, aPath, 'a');
     const b = pickMachine(bMachines, flags['machine-b'] as string | undefined, bPath, 'b');
     return [a, b];
   }
   if (aPath && !bPath) {
-    const machines = loadSnapshots(aPath);
+    const machines = await loadSnapshots(aPath);
     if (machines.length < 2) throw new Error(`${aPath} must contain at least 2 machines`);
     return [machines[0], machines[1]];
   }
@@ -137,11 +137,11 @@ function formatText(entries: (DriftEntry & { severity?: string })[]): string {
   return lines.join('\n');
 }
 
-function cmdSnapshot(flags: Record<string, string | boolean>): string {
+async function cmdSnapshot(flags: Record<string, string | boolean>): Promise<string> {
   const file = flags.file as string | undefined;
   let snapshot: MachineSnapshot;
   if (file) {
-    const machines = loadSnapshots(file);
+    const machines = await loadSnapshots(file);
     const sel = flags['machine-id'] as string | undefined;
     if (machines.length > 1) {
       if (sel) {
@@ -173,16 +173,16 @@ function cmdSnapshot(flags: Record<string, string | boolean>): string {
   return json;
 }
 
-function cmdDiff(flags: Record<string, string | boolean>): string {
-  const [a, b] = loadPair(flags);
+async function cmdDiff(flags: Record<string, string | boolean>): Promise<string> {
+  const [a, b] = await loadPair(flags);
   const ignores = loadIgnores(flags);
   const { entries } = applyRules(diffSnapshots(a, b), ignores);
   if (flags.format === 'json') return JSON.stringify(entries.map(redactEntry), null, 2);
   return formatText(entries);
 }
 
-function cmdExplain(flags: Record<string, string | boolean>): string {
-  const [a, b] = loadPair(flags);
+async function cmdExplain(flags: Record<string, string | boolean>): Promise<string> {
+  const [a, b] = await loadPair(flags);
   const ignores = loadIgnores(flags);
   const { entries } = applyRules(diffSnapshots(a, b), ignores);
   const explanations = explainEntries(entries);
@@ -202,8 +202,8 @@ function cmdExplain(flags: Record<string, string | boolean>): string {
   return lines.join('\n');
 }
 
-function cmdReport(flags: Record<string, string | boolean>): string {
-  const [a, b] = loadPair(flags);
+async function cmdReport(flags: Record<string, string | boolean>): Promise<string> {
+  const [a, b] = await loadPair(flags);
   const ignores = loadIgnores(flags);
   const { entries, ignored } = applyRules(diffSnapshots(a, b), ignores);
   const explanations = explainEntries(entries);
@@ -216,8 +216,8 @@ function cmdReport(flags: Record<string, string | boolean>): string {
   return text;
 }
 
-function cmdRollback(flags: Record<string, string | boolean>): string {
-  const [a, b] = loadPair(flags);
+async function cmdRollback(flags: Record<string, string | boolean>): Promise<string> {
+  const [a, b] = await loadPair(flags);
   const ignores = loadIgnores(flags);
   const { entries } = applyRules(diffSnapshots(a, b), ignores);
   const plan = buildRollbackPlan(entries, { referenceMachineId: a.machineId });
@@ -225,16 +225,16 @@ function cmdRollback(flags: Record<string, string | boolean>): string {
   return previewPlan(plan);
 }
 
-export function run(argv: string[]): number {
+export async function run(argv: string[]): Promise<number> {
   const { command, flags } = parseArgs(argv);
   try {
     let out: string;
     switch (command) {
-      case 'snapshot': out = cmdSnapshot(flags); break;
-      case 'diff': out = cmdDiff(flags); break;
-      case 'explain': out = cmdExplain(flags); break;
-      case 'rollback': out = cmdRollback(flags); break;
-      case 'report': out = cmdReport(flags); break;
+      case 'snapshot': out = await cmdSnapshot(flags); break;
+      case 'diff': out = await cmdDiff(flags); break;
+      case 'explain': out = await cmdExplain(flags); break;
+      case 'rollback': out = await cmdRollback(flags); break;
+      case 'report': out = await cmdReport(flags); break;
       case 'help': case '--help': case '-h': case '':
         console.log(usage());
         return 0;
@@ -252,5 +252,5 @@ export function run(argv: string[]): number {
 
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 if (isMain) {
-  process.exit(run(process.argv.slice(2)));
+  run(process.argv.slice(2)).then((code) => process.exit(code)).catch((e) => { console.error(`driftdesk: ${(e as Error).message}`); process.exit(1); });
 }

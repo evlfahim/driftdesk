@@ -38,8 +38,8 @@ describe('rules', () => {
     const sorted = sortBySeverity(scored);
     expect(sorted[0].key).toBe('PATH');
   });
-  it('applyRules filters and scores fixture drift', () => {
-    const [a, b] = loadSnapshots(fixture);
+  it('applyRules filters and scores fixture drift', async () => {
+    const [a, b] = await loadSnapshots(fixture);
     const diff = diffSnapshots(a, b);
     const { entries, ignored } = applyRules(diff, [{ category: 'alias', reason: 'cosmetic' }]);
     expect(ignored.every((i) => i.entry.category === 'alias')).toBe(true);

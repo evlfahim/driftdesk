@@ -85,11 +85,11 @@ To reuse the core in your own plugin:
 1. **Import the built core** (`driftdesk-core`):
    ```ts
    import {
-     loadSnapshot, diffSnapshots, applyRules, explainEntries,
-     buildRollbackPlan, previewPlan, applyPlan, buildReport,
+     loadSnapshot, loadSnapshots, parseSnapshotsText, diffSnapshots, applyRules,
+     explainEntries, buildRollbackPlan, previewPlan, applyPlan, buildReport,
    } from 'driftdesk-core';
    ```
-2. **Load snapshots** from your own source (files, APIs, live machine probes) into the `MachineSnapshot` shape (`machineId`, `label`, `capturedAt`, `env`, `aliases`, `tools`, `flags`).
+2. **Load snapshots** from your own source (files, APIs, live machine probes) into the `MachineSnapshot` shape (`machineId`, `label`, `capturedAt`, `env`, `aliases`, `tools`, `flags`). The core is browser-safe: `node:fs` is only used inside the async `loadSnapshot`/`loadSnapshots` helpers (via a lazy dynamic import). In the browser, pass your own loader (`(path) => Promise<string> | string`) or use `parseSnapshotsText(text)` / `parseSnapshot(text)` directly.
 3. **Run the pipeline**: `diffSnapshots` → `applyRules` (ignore rules) → `explainEntries` → `buildRollbackPlan` → `previewPlan` / `applyPlan`.
 4. **Render** the results however you like — the core returns plain JSON-serializable objects (`DriftEntry`, `DriftExplanation`, `RollbackPlan`, `Report`), so any frontend, CLI or extension can render them.
 

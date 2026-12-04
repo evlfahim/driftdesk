@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import type {
   EnvVar,
   MachineFlag,
@@ -101,15 +100,19 @@ export function parseSnapshot(json: string): MachineSnapshot {
   return validateSnapshot(raw);
 }
 
-/** Load and validate a snapshot from a file path. */
-export function loadSnapshot(path: string): MachineSnapshot {
-  const text = readFileSync(path, 'utf8');
-  return parseSnapshot(text);
+export type SnapshotTextLoader = (path: string) => Promise<string> | string;
+
+async function defaultLoader(path: string): Promise<string> {
+  try {
+    const { readFile } = await import(/* @vite-ignore */ 'node:fs/promises');
+    return await readFile(path, 'utf8');
+  } catch (e) {
+    throw new SnapshotError(`cannot load snapshot file "${path}" without a loader (browser?): pass a SnapshotTextLoader or use parseSnapshotsText()`);
+  }
 }
 
-/** Load a snapshot file that contains either a single snapshot or { machines: [...] }. */
-export function loadSnapshots(path: string): MachineSnapshot[] {
-  const text = readFileSync(path, 'utf8');
+/** Parse a snapshot file's text content (single snapshot or { machines: [...] }). */
+export function parseSnapshotsText(text: string): MachineSnapshot[] {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
@@ -117,9 +120,21 @@ export function loadSnapshots(path: string): MachineSnapshot[] {
     throw new SnapshotError(`invalid JSON: ${(e as Error).message}`);
   }
   if (isRecord(raw) && Array.isArray(raw.machines)) {
-    return raw.machines.map((m, i) => validateSnapshot(m));
+    return raw.machines.map((m) => validateSnapshot(m));
   }
   return [validateSnapshot(raw)];
+}
+
+/** Load and validate a snapshot from a file path. */
+export async function loadSnapshot(path: string, loader: SnapshotTextLoader = defaultLoader): Promise<MachineSnapshot> {
+  const text = await loader(path);
+  return parseSnapshot(text);
+}
+
+/** Load a snapshot file that contains either a single snapshot or { machines: [...] }. */
+export async function loadSnapshots(path: string, loader: SnapshotTextLoader = defaultLoader): Promise<MachineSnapshot[]> {
+  const text = await loader(path);
+  return parseSnapshotsText(text);
 }
 
 export interface CaptureInput {

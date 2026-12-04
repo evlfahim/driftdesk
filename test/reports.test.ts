@@ -59,8 +59,8 @@ describe('reports', () => {
     expect(md).not.toContain('sk-dev-1234567890abcdef');
   });
 
-  it('loads fixture via loadSnapshots', () => {
-    const machines = loadSnapshots('test/fixtures/two-machines.json');
+  it('loads fixture via loadSnapshots', async () => {
+    const machines = await loadSnapshots('test/fixtures/two-machines.json');
     expect(machines).toHaveLength(2);
   });
 });
