@@ -4,3 +4,4 @@ export * from './diff.js';
 export * from './rules.js';
 export const VERSION = '0.1.0';
 export * from './explain.js';
+export * from './rollback.js';

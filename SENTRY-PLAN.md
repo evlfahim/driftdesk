@@ -33,7 +33,7 @@ Keep all comparison/explanation/rollback logic in a framework-free core package 
 - [x] 4. Implement deterministic diff engine: src/core/diff.ts with unit tests
 - [x] 5. Add severity and ignore-list rules: src/core/rules.ts
 - [x] 6. Add explanation generator that maps diffs to why and likely impact: src/core/explain.ts
-- [ ] 7. Add rollback planner that proposes one-click fixes with preview: src/core/rollback.ts
+- [x] 7. Add rollback planner that proposes one-click fixes with preview: src/core/rollback.ts
 - [ ] 8. Add CLI: driftdesk snapshot, driftdesk diff, driftdesk explain, driftdesk rollback
 - [ ] 9. Add redaction for secrets and exportable JSON/Markdown reports
 - [ ] 10. Build local web UI: machine picker, drift list, why panel, one-click rollback preview
