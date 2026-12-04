@@ -11,6 +11,9 @@ import {
   loadSnapshot,
   loadSnapshots,
   previewPlan,
+  buildReport,
+  renderJson,
+  renderMarkdown,
   type DriftEntry,
   type IgnoreRule,
   type MachineSnapshot,
@@ -49,6 +52,7 @@ function usage(): string {
     '  driftdesk diff     --a <file> --b <file> [--ignores <json-file>] [--format json|text]',
     '  driftdesk explain  --a <file> --b <file> [--ignores <json-file>] [--format json|text]',
     '  driftdesk rollback --a <file> --b <file> [--ignores <json-file>] [--format json|text]',
+    '  driftdesk report   --a <file> --b <file> [--ignores <json-file>] [--format json|markdown] [--out <path>]',
     '',
     'Files may contain a single snapshot or { "machines": [...] }.',
   ].join('\n');
@@ -151,6 +155,20 @@ function cmdExplain(flags: Record<string, string | boolean>): string {
   return lines.join('\n');
 }
 
+function cmdReport(flags: Record<string, string | boolean>): string {
+  const [a, b] = loadPair(flags);
+  const ignores = loadIgnores(flags);
+  const { entries, ignored } = applyRules(diffSnapshots(a, b), ignores);
+  const explanations = explainEntries(entries);
+  const plan = buildRollbackPlan(entries, { referenceMachineId: a.machineId });
+  const report = buildReport({ machineA: a, machineB: b, entries, explanations, plan, ignored });
+  const format = (flags.format as string | undefined) ?? 'markdown';
+  const out = flags.out as string | undefined;
+  const text = format === 'json' ? renderJson(report) : renderMarkdown(report);
+  if (out) writeFileSync(out, text + '\n');
+  return text;
+}
+
 function cmdRollback(flags: Record<string, string | boolean>): string {
   const [a, b] = loadPair(flags);
   const ignores = loadIgnores(flags);
@@ -169,6 +187,7 @@ export function run(argv: string[]): number {
       case 'diff': out = cmdDiff(flags); break;
       case 'explain': out = cmdExplain(flags); break;
       case 'rollback': out = cmdRollback(flags); break;
+      case 'report': out = cmdReport(flags); break;
       case 'help': case '--help': case '-h': case '':
         console.log(usage());
         return 0;
