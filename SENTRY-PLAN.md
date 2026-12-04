@@ -31,7 +31,7 @@ Keep all comparison/explanation/rollback logic in a framework-free core package 
 - [x] 2. Add core types and a sample snapshot fixture: src/core/types.ts and test/fixtures/two-machines.json
 - [x] 3. Implement snapshot reader for env vars, aliases, tools and flags: src/core/snapshot.ts
 - [x] 4. Implement deterministic diff engine: src/core/diff.ts with unit tests
-- [ ] 5. Add severity and ignore-list rules: src/core/rules.ts
+- [x] 5. Add severity and ignore-list rules: src/core/rules.ts
 - [ ] 6. Add explanation generator that maps diffs to why and likely impact: src/core/explain.ts
 - [ ] 7. Add rollback planner that proposes one-click fixes with preview: src/core/rollback.ts
 - [ ] 8. Add CLI: driftdesk snapshot, driftdesk diff, driftdesk explain, driftdesk rollback
