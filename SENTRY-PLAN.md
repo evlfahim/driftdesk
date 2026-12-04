@@ -27,7 +27,7 @@ TypeScript/Node core library + Vite/React local web UI + Vitest; optional VS Cod
 Keep all comparison/explanation/rollback logic in a framework-free core package (driftdesk-core) with CLI and JSON APIs; wrap it as a VS Code extension or web app without changing the core.
 
 ## Steps
-- [ ] 1. Initialize TypeScript project and Vitest: npm init -y && npm i -D typescript vitest && npm test
+- [x] 1. Initialize TypeScript project and Vitest: npm init -y && npm i -D typescript vitest && npm test
 - [ ] 2. Add core types and a sample snapshot fixture: src/core/types.ts and test/fixtures/two-machines.json
 - [ ] 3. Implement snapshot reader for env vars, aliases, tools and flags: src/core/snapshot.ts
 - [ ] 4. Implement deterministic diff engine: src/core/diff.ts with unit tests
