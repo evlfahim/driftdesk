@@ -1,0 +1,1 @@
+- 2026-12-04 20:15 Step 1 done: Initialized TypeScript/Vitest project: package.json (type: module, build/test scripts), tsconfig.json (strict ES2022, src rootDir), src/core/index.ts placeholder, test/smoke.test.ts. npm test passes (2 tests) and npm run build emits dist/core.

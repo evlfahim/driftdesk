@@ -28,7 +28,7 @@ Keep all comparison/explanation/rollback logic in a framework-free core package 
 
 ## Steps
 - [x] 1. Initialize TypeScript project and Vitest: npm init -y && npm i -D typescript vitest && npm test
-- [ ] 2. Add core types and a sample snapshot fixture: src/core/types.ts and test/fixtures/two-machines.json
+- [x] 2. Add core types and a sample snapshot fixture: src/core/types.ts and test/fixtures/two-machines.json
 - [ ] 3. Implement snapshot reader for env vars, aliases, tools and flags: src/core/snapshot.ts
 - [ ] 4. Implement deterministic diff engine: src/core/diff.ts with unit tests
 - [ ] 5. Add severity and ignore-list rules: src/core/rules.ts
