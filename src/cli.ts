@@ -8,7 +8,6 @@ import {
   diffSnapshots,
   envFromMap,
   explainEntries,
-  loadSnapshot,
   loadSnapshots,
   previewPlan,
   buildReport,
@@ -49,20 +48,45 @@ function usage(): string {
     '',
     'Usage:',
     '  driftdesk snapshot [--file <path>] [--out <path>] [--machine-id <id>] [--label <label>] [--secrets <csv>]',
-    '  driftdesk diff     --a <file> --b <file> [--ignores <json-file>] [--format json|text]',
-    '  driftdesk explain  --a <file> --b <file> [--ignores <json-file>] [--format json|text]',
-    '  driftdesk rollback --a <file> --b <file> [--ignores <json-file>] [--format json|text]',
-    '  driftdesk report   --a <file> --b <file> [--ignores <json-file>] [--format json|markdown] [--out <path>]',
+    '  driftdesk diff     --a <file> --b <file> [--machine-a <id|idx>] [--machine-b <id|idx>] [--ignores <json-file>] [--format json|text]',
+    '  driftdesk explain  --a <file> --b <file> [--machine-a <id|idx>] [--machine-b <id|idx>] [--ignores <json-file>] [--format json|text]',
+    '  driftdesk rollback --a <file> --b <file> [--machine-a <id|idx>] [--machine-b <id|idx>] [--ignores <json-file>] [--format json|text]',
+    '  driftdesk report   --a <file> --b <file> [--machine-a <id|idx>] [--machine-b <id|idx>] [--ignores <json-file>] [--format json|markdown] [--out <path>]',
     '',
     'Files may contain a single snapshot or { "machines": [...] }.',
   ].join('\n');
+}
+
+function pickMachine(machines: MachineSnapshot[], sel: string | undefined, path: string, role: string): MachineSnapshot {
+  if (machines.length === 1) return machines[0];
+  if (!sel) {
+    throw new Error(`${path} contains ${machines.length} machines; pass --machine-${role} <machineId|index> to select one`);
+  }
+  const byId = machines.find((m) => m.machineId === sel);
+  if (byId) return byId;
+  const idx = Number(sel);
+  if (Number.isInteger(idx) && idx >= 1 && idx <= machines.length) return machines[idx - 1];
+  throw new Error(`${path}: no machine matching "${sel}" (use a machineId or 1-based index)`);
 }
 
 function loadPair(flags: Record<string, string | boolean>): [MachineSnapshot, MachineSnapshot] {
   const aPath = flags.a as string | undefined;
   const bPath = flags.b as string | undefined;
   if (aPath && bPath) {
-    return [loadSnapshot(aPath), loadSnapshot(bPath)];
+    if (aPath === bPath) {
+      const machines = loadSnapshots(aPath);
+      if (machines.length < 2) throw new Error(`${aPath} must contain at least 2 machines to diff`);
+      const selA = flags['machine-a'] as string | undefined;
+      const selB = flags['machine-b'] as string | undefined;
+      const a = selA ? pickMachine(machines, selA, aPath, 'a') : machines[0];
+      const b = selB ? pickMachine(machines, selB, aPath, 'b') : machines[1];
+      return [a, b];
+    }
+    const aMachines = loadSnapshots(aPath);
+    const bMachines = loadSnapshots(bPath);
+    const a = pickMachine(aMachines, flags['machine-a'] as string | undefined, aPath, 'a');
+    const b = pickMachine(bMachines, flags['machine-b'] as string | undefined, bPath, 'b');
+    return [a, b];
   }
   if (aPath && !bPath) {
     const machines = loadSnapshots(aPath);

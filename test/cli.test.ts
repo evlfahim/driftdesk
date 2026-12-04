@@ -26,3 +26,18 @@ describe('CLI', () => {
     expect(run(['diff'])).toBe(1);
   });
 });
+
+describe('CLI multi-machine files', () => {
+  it('diff --a --b with same multi-machine file works', () => {
+    expect(run(['diff', '--a', FIXTURE, '--b', FIXTURE])).toBe(0);
+  });
+  it('diff --a --b with multi-machine files works', () => {
+    expect(run(['diff', '--a', FIXTURE, '--b', FIXTURE, '--machine-a', 'laptop-a', '--machine-b', 'laptop-b'])).toBe(0);
+  });
+  it('diff --a --b with single-machine files works', () => {
+    expect(run(['diff', '--a', FIXTURE, '--b', FIXTURE, '--machine-a', '1', '--machine-b', '2'])).toBe(0);
+  });
+  it('same-file diff with same machine selected returns 0 (empty diff)', () => {
+    expect(run(['diff', '--a', FIXTURE, '--b', FIXTURE, '--machine-a', 'laptop-a', '--machine-b', 'laptop-a'])).toBe(0);
+  });
+});

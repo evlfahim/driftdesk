@@ -39,7 +39,7 @@ Keep all comparison/explanation/rollback logic in a framework-free core package 
 - [x] 10. Build local web UI: machine picker, drift list, why panel, one-click rollback preview
 - [x] 11. Add VS Code extension wrapper that calls driftdesk-core and renders the same drift view
 - [x] 12. Write README with how to run locally, how to run tests, and how to turn the core into a plugin
-- [ ] 13. Make --a/--b accept multi-machine files via loadSnapshots() and handle same-file diffs
+- [x] 13. Make --a/--b accept multi-machine files via loadSnapshots() and handle same-file diffs
 - [ ] 14. Redact secrets in `driftdesk snapshot` output and treat empty/malformed --ignores files gracefully
 - [ ] 15. Move node:fs usage behind lazy/dynamic imports or inject snapshot loading so the core bundles cleanly for the browser
 - [ ] 16. Declare driftdesk.referenceSnapshot/targetSnapshot in vscode-extension package.json and clean up stray compiled test artifacts
