@@ -10,6 +10,7 @@ import {
   explainEntries,
   loadSnapshots,
   previewPlan,
+  redactSnapshot,
   buildReport,
   renderJson,
   renderMarkdown,
@@ -99,8 +100,15 @@ function loadPair(flags: Record<string, string | boolean>): [MachineSnapshot, Ma
 function loadIgnores(flags: Record<string, string | boolean>): IgnoreRule[] {
   const path = flags.ignores as string | undefined;
   if (!path) return [];
-  const raw = JSON.parse(readFileSync(path, 'utf8'));
-  if (!Array.isArray(raw)) throw new Error('ignores file must contain a JSON array');
+  const text = readFileSync(path, 'utf8');
+  if (!text.trim()) return [];
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch (e) {
+    throw new Error(`ignores file ${path} is not valid JSON: ${(e as Error).message}`);
+  }
+  if (!Array.isArray(raw)) throw new Error(`ignores file ${path} must contain a JSON array`);
   return raw as IgnoreRule[];
 }
 
@@ -134,7 +142,22 @@ function cmdSnapshot(flags: Record<string, string | boolean>): string {
   let snapshot: MachineSnapshot;
   if (file) {
     const machines = loadSnapshots(file);
-    snapshot = machines[0];
+    const sel = flags['machine-id'] as string | undefined;
+    if (machines.length > 1) {
+      if (sel) {
+        const idx = Number(sel);
+        const byId = machines.find((m) => m.machineId === sel);
+        const byIdx = Number.isInteger(idx) && idx >= 1 && idx <= machines.length ? machines[idx - 1] : undefined;
+        const picked = byId ?? byIdx;
+        if (!picked) throw new Error(`${file}: no machine matching "${sel}"`);
+        snapshot = picked;
+      } else {
+        console.error(`driftdesk: warning: ${file} contains ${machines.length} machines; using the first (${machines[0].machineId}); pass --machine-id to select one`);
+        snapshot = machines[0];
+      }
+    } else {
+      snapshot = machines[0];
+    }
   } else {
     const secrets = ((flags.secrets as string | undefined) ?? '').split(',').map((s) => s.trim()).filter(Boolean);
     const env = envFromMap(process.env as Record<string, string>, secrets);
@@ -145,7 +168,7 @@ function cmdSnapshot(flags: Record<string, string | boolean>): string {
     });
   }
   const out = flags.out as string | undefined;
-  const json = JSON.stringify(snapshot, null, 2);
+  const json = JSON.stringify(redactSnapshot(snapshot), null, 2);
   if (out) writeFileSync(out, json + '\n');
   return json;
 }

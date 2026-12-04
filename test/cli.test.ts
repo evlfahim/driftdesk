@@ -41,3 +41,48 @@ describe('CLI multi-machine files', () => {
     expect(run(['diff', '--a', FIXTURE, '--b', FIXTURE, '--machine-a', 'laptop-a', '--machine-b', 'laptop-a'])).toBe(0);
   });
 });
+
+describe('CLI snapshot redaction and ignores handling', () => {
+  it('snapshot --file redacts secret env values', () => {
+    const logs: string[] = [];
+    const orig = console.log;
+    console.log = (s: string) => logs.push(s);
+    try {
+      run(['snapshot', '--file', FIXTURE]);
+    } finally { console.log = orig; }
+    expect(logs.join('\n')).toContain('(secret)');
+    expect(logs.join('\n')).not.toContain('sk-dev-');
+  });
+  it('snapshot --file with multi-machine file warns and uses first', () => {
+    const errs: string[] = [];
+    const orig = console.error;
+    console.error = (s: string) => errs.push(s);
+    try { run(['snapshot', '--file', FIXTURE]); } finally { console.error = orig; }
+    expect(errs.join('\n')).toContain('warning');
+  });
+  it('snapshot --file --machine-id selects machine without warning', () => {
+    const errs: string[] = [];
+    const orig = console.error;
+    console.error = (s: string) => errs.push(s);
+    try { run(['snapshot', '--file', FIXTURE, '--machine-id', 'laptop-b']); } finally { console.error = orig; }
+    expect(errs.join('\n')).not.toContain('warning');
+  });
+  it('empty ignores file is treated as no rules', () => {
+    const fs = require('node:fs');
+    const os = require('node:os');
+    const path = require('node:path');
+    const p = path.join(os.tmpdir(), `driftdesk-empty-${Date.now()}.json`);
+    fs.writeFileSync(p, '');
+    expect(run(['diff', '--a', FIXTURE, '--ignores', p])).toBe(0);
+    fs.unlinkSync(p);
+  });
+  it('malformed ignores file returns 1 with clear message', () => {
+    const fs = require('node:fs');
+    const os = require('node:os');
+    const path = require('node:path');
+    const p = path.join(os.tmpdir(), `driftdesk-bad-${Date.now()}.json`);
+    fs.writeFileSync(p, '{not json');
+    expect(run(['diff', '--a', FIXTURE, '--ignores', p])).toBe(1);
+    fs.unlinkSync(p);
+  });
+});
