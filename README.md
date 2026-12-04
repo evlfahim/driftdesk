@@ -1,8 +1,19 @@
 # DriftDesk
 
-Local-first drift desk for laptops and dev machines. DriftDesk compares **env vars, shell aliases, installed tools and flags** across machines, explains *why* each difference matters, and ends in a one-click rollback plan. It is built to be better than `.env` dumps: not just a list of values, but the reason, the likely failure mode, and a safe fix.
+A local-first drift desk that compares env vars, shell aliases, installed tools and flags across machines — explains *why* each difference matters, and ends in a one-click rollback plan.
 
-Everything runs locally — no cloud services, no accounts. Secrets are redacted by default.
+![DriftDesk desktop](docs/screenshots/desktop.png)
+
+![DriftDesk mobile](docs/screenshots/mobile.png)
+
+## Why DriftDesk
+
+| Alternative | What it does | What DriftDesk adds |
+| --- | --- | --- |
+| `.env` dumps | Lists values | Explains *why* each difference matters and the likely failure mode |
+| Plain dotfiles sync | Syncs synced files | Compares **live machine state** (env, aliases, tools, flags) |
+| Manual audits | Human-driven checks | Flags drift continuously and proposes safe fixes |
+| Cloud-only dashboards | SaaS-hosted views | Runs fully locally — no accounts, no paid services |
 
 ## Features
 
@@ -15,21 +26,22 @@ Everything runs locally — no cloud services, no accounts. Secrets are redacted
 - **VS Code / web UI** over a reusable core library
 - **Privacy-safe redaction** for secrets
 
-## Requirements
-
-- Node.js 20+
-- npm
-
-## Run locally
+## Install
 
 ```bash
 npm install
+npm run build
+```
 
+Requires Node.js 20+.
+
+## Run
+
+```bash
 # Web UI (Vite + React)
 npm run dev
 
-# CLI (build first)
-npm run build
+# CLI
 npm run cli -- snapshot --help
 
 # Production web build
@@ -61,11 +73,11 @@ All commands accept `--format json|text` (except `report`, which uses `json|mark
 
 `npm run dev` opens the local web UI: pick a reference and target machine (or upload a snapshot JSON), browse the drift list with severity badges, read the *why* panel, and preview/apply the rollback plan.
 
-## Run tests
+## Tests
 
 ```bash
-npm test            # Vitest suite (unit + CLI + reports)
-npm run typecheck:web   # typecheck the web UI
+npm test                 # Vitest suite (unit + CLI + reports)
+npm run typecheck:web    # typecheck the web UI
 ```
 
 ## VS Code extension
@@ -79,8 +91,6 @@ Then open the folder in VS Code, press **F5**, and run **DriftDesk: Show Drift**
 ## Turn the core into a plugin
 
 All comparison / explanation / rollback logic lives in the framework-free core package (`src/core/`, built to `dist/core/`). The CLI, web UI and VS Code extension are thin wrappers over it — no UI code in the core, no core code in the wrappers.
-
-To reuse the core in your own plugin:
 
 1. **Import the built core** (`driftdesk-core`):
    ```ts
@@ -108,3 +118,7 @@ test/            Vitest suite + fixtures
 ## Privacy
 
 Secret values are redacted by default (`SECRET_PLACEHOLDER`) in JSON output, reports and the web UI. Mark a value as secret in the snapshot (`secret: true`) or pass `--secrets <csv>` to the CLI snapshot command.
+
+## License
+
+ISC
