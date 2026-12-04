@@ -6,7 +6,8 @@
   "scripts": {
     "build": "tsc",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "cli": "node dist/cli.js"
   },
   "keywords": [],
   "author": "",
@@ -17,5 +18,8 @@
     "vitest": "^5.1.2"
   },
   "type": "module",
-  "types": "dist/core/index.d.ts"
+  "types": "dist/core/index.d.ts",
+  "bin": {
+    "driftdesk": "dist/cli.js"
+  }
 }
