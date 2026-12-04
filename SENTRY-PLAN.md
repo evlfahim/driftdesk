@@ -37,5 +37,5 @@ Keep all comparison/explanation/rollback logic in a framework-free core package 
 - [x] 8. Add CLI: driftdesk snapshot, driftdesk diff, driftdesk explain, driftdesk rollback
 - [x] 9. Add redaction for secrets and exportable JSON/Markdown reports
 - [x] 10. Build local web UI: machine picker, drift list, why panel, one-click rollback preview
-- [ ] 11. Add VS Code extension wrapper that calls driftdesk-core and renders the same drift view
+- [x] 11. Add VS Code extension wrapper that calls driftdesk-core and renders the same drift view
 - [ ] 12. Write README with how to run locally, how to run tests, and how to turn the core into a plugin
