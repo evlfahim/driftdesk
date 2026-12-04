@@ -9,7 +9,10 @@
     "outDir": "dist",
     "rootDir": "src",
     "declaration": true,
-    "forceConsistentCasingInFileNames": true
+    "forceConsistentCasingInFileNames": true,
+    "types": [
+      "node"
+    ]
   },
   "include": [
     "src"
