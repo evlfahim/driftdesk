@@ -42,4 +42,4 @@ Keep all comparison/explanation/rollback logic in a framework-free core package 
 - [x] 13. Make --a/--b accept multi-machine files via loadSnapshots() and handle same-file diffs
 - [x] 14. Redact secrets in `driftdesk snapshot` output and treat empty/malformed --ignores files gracefully
 - [x] 15. Move node:fs usage behind lazy/dynamic imports or inject snapshot loading so the core bundles cleanly for the browser
-- [ ] 16. Declare driftdesk.referenceSnapshot/targetSnapshot in vscode-extension package.json and clean up stray compiled test artifacts
+- [x] 16. Declare driftdesk.referenceSnapshot/targetSnapshot in vscode-extension package.json and clean up stray compiled test artifacts

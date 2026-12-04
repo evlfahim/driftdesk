@@ -20,7 +20,22 @@
         "command": "driftdesk.showDrift",
         "title": "DriftDesk: Show Drift"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "DriftDesk",
+      "properties": {
+        "driftdesk.referenceSnapshot": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the reference machine snapshot (JSON file or { machines: [...] } multi-machine file)."
+        },
+        "driftdesk.targetSnapshot": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the target machine snapshot (JSON file or { machines: [...] } multi-machine file)."
+        }
+      }
+    }
   },
   "scripts": {
     "build": "tsc -p ."
