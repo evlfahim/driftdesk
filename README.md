@@ -1,16 +1,110 @@
 # DriftDesk
 
-Local-first drift desk: compares env vars, shell aliases, installed tools and flags across machines, explains why each difference matters, and ends in a one-click rollback plan.
+Local-first drift desk for laptops and dev machines. DriftDesk compares **env vars, shell aliases, installed tools and flags** across machines, explains *why* each difference matters, and ends in a one-click rollback plan. It is built to be better than `.env` dumps: not just a list of values, but the reason, the likely failure mode, and a safe fix.
+
+Everything runs locally — no cloud services, no accounts. Secrets are redacted by default.
+
+## Features
+
+- **Machine snapshots** for env vars, shell aliases, installed tools and flags
+- **Deterministic diff** with severity, owner and plain-language *why*
+- **Ignore lists / allowlists** for expected differences
+- **Drift explanations** tied to tools/flags and likely failure modes
+- **One-click rollback plan** with preview and apply
+- **Local-first storage** with exportable JSON/Markdown reports
+- **VS Code / web UI** over a reusable core library
+- **Privacy-safe redaction** for secrets
+
+## Requirements
+
+- Node.js 20+
+- npm
 
 ## Run locally
-- `npm install`
-- `npm run dev` — web UI (Vite/React)
-- `npm run build && npm run cli -- snapshot --help` — CLI
-- `npm test` — Vitest suite
+
+```bash
+npm install
+
+# Web UI (Vite + React)
+npm run dev
+
+# CLI (build first)
+npm run build
+npm run cli -- snapshot --help
+
+# Production web build
+npm run build:web
+```
+
+### CLI usage
+
+```bash
+# Capture a snapshot of the current machine
+driftdesk snapshot --out machine.json --machine-id laptop-1 --label "My laptop"
+
+# Compare two snapshots (or one file containing { "machines": [...] })
+driftdesk diff --a machine-a.json --b machine-b.json
+
+# Explanations (why + impact + likely failure mode)
+driftdesk explain --a machine-a.json --b machine-b.json
+
+# Rollback plan (preview + apply)
+driftdesk rollback --a machine-a.json --b machine-b.json
+
+# Export a report (JSON or Markdown)
+driftdesk report --a machine-a.json --b machine-b.json --format markdown --out report.md
+```
+
+All commands accept `--format json|text` (except `report`, which uses `json|markdown`) and `--ignores <json-file>` for ignore rules. Snapshot files may contain a single snapshot or `{ "machines": [...] }`.
+
+### Web UI
+
+`npm run dev` opens the local web UI: pick a reference and target machine (or upload a snapshot JSON), browse the drift list with severity badges, read the *why* panel, and preview/apply the rollback plan.
+
+## Run tests
+
+```bash
+npm test            # Vitest suite (unit + CLI + reports)
+npm run typecheck:web   # typecheck the web UI
+```
 
 ## VS Code extension
-- `npm run build:vscode` — compiles `vscode-extension/` against `driftdesk-core`
-- Open the folder in VS Code, press F5, run **DriftDesk: Show Drift**. Configure `driftdesk.referenceSnapshot` / `driftdesk.targetSnapshot` (paths to snapshot JSON) or it falls back to `test/fixtures/two-machines.json`.
 
-## Plugin
-All logic lives in the framework-free core (`src/core/`, built to `dist/core/`). The CLI, web UI and VS Code extension are thin wrappers over it.
+```bash
+npm run build:vscode
+```
+
+Then open the folder in VS Code, press **F5**, and run **DriftDesk: Show Drift**. Configure `driftdesk.referenceSnapshot` / `driftdesk.targetSnapshot` (paths to snapshot JSON) or it falls back to `test/fixtures/two-machines.json`.
+
+## Turn the core into a plugin
+
+All comparison / explanation / rollback logic lives in the framework-free core package (`src/core/`, built to `dist/core/`). The CLI, web UI and VS Code extension are thin wrappers over it — no UI code in the core, no core code in the wrappers.
+
+To reuse the core in your own plugin:
+
+1. **Import the built core** (`driftdesk-core`):
+   ```ts
+   import {
+     loadSnapshot, diffSnapshots, applyRules, explainEntries,
+     buildRollbackPlan, previewPlan, applyPlan, buildReport,
+   } from 'driftdesk-core';
+   ```
+2. **Load snapshots** from your own source (files, APIs, live machine probes) into the `MachineSnapshot` shape (`machineId`, `label`, `capturedAt`, `env`, `aliases`, `tools`, `flags`).
+3. **Run the pipeline**: `diffSnapshots` → `applyRules` (ignore rules) → `explainEntries` → `buildRollbackPlan` → `previewPlan` / `applyPlan`.
+4. **Render** the results however you like — the core returns plain JSON-serializable objects (`DriftEntry`, `DriftExplanation`, `RollbackPlan`, `Report`), so any frontend, CLI or extension can render them.
+
+The core has no DOM, no Node-only APIs in its logic layer, and no UI dependencies, so it can be embedded in VS Code extensions, web apps, CLIs or serverless functions unchanged.
+
+## Project layout
+
+```
+src/core/        framework-free core (types, snapshot, diff, rules, explain, rollback, redact, reports)
+src/cli.ts       CLI entry (driftdesk)
+src/web/         Vite/React web UI
+vscode-extension/  VS Code wrapper
+test/            Vitest suite + fixtures
+```
+
+## Privacy
+
+Secret values are redacted by default (`SECRET_PLACEHOLDER`) in JSON output, reports and the web UI. Mark a value as secret in the snapshot (`secret: true`) or pass `--secrets <csv>` to the CLI snapshot command.
